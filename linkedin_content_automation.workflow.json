@@ -1,0 +1,661 @@
+{
+  "name": "FinEdge LinkedIn Content Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1,
+                3,
+                5
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "2bb6fc41-8004-479e-8350-893101be9042",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        2816,
+        1104
+      ],
+      "notes": "Mon/Wed/Fri at 09:00 IST (workflow timezone: Asia/Kolkata)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0000001-0000-4000-8000-000000000003",
+              "name": "slack_webhook_url",
+              "value": "https://hooks.slack.com/services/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",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000004",
+              "name": "brand_name",
+              "value": "FinEdge Mumbai",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000005",
+              "name": "tone",
+              "value": "authoritative, clear, optimistic, jargon-light",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000006",
+              "name": "audience",
+              "value": "CFOs, fintech founders, risk and compliance leaders and investors in India",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000007",
+              "name": "pillars",
+              "value": "UPI and digital payments, RegTech and compliance automation, Responsible lending, Financial inclusion",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000008",
+              "name": "banned_words",
+              "value": "guaranteed, risk-free, get rich, 100% safe",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000009",
+              "name": "seed_hashtags",
+              "value": "#FinEdge, #Fintech, #India",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000010",
+              "name": "topic",
+              "value": "Trending fintech and digital payments developments in India",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000011",
+              "name": "notes",
+              "value": "Speak as a FinEdge executive. Share one practical insight. End with a question that invites comments.",
+              "type": "string"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000012",
+              "name": "use_search",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000013",
+              "name": "num_ideas",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000014",
+              "name": "min_confidence",
+              "value": 0.75,
+              "type": "number"
+            },
+            {
+              "id": "b0000001-0000-4000-8000-000000000015",
+              "name": "dry_run",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3d98c3fc-4cc3-4dd7-8b45-9a2b4290a9fd",
+      "name": "Brand Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3088,
+        1184
+      ],
+      "notes": "Single place to edit brand voice, thresholds and the dry_run safety flag"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e0000001-0000-4000-8000-000000000001",
+              "leftValue": "={{ $('Post Request Form').isExecuted ? String($('Post Request Form').first().json.written_by ?? $('Post Request Form').first().json['Written by'] ?? '') : 'AI' }}",
+              "rightValue": "Human",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "147edd1e-07c3-4fb1-baf4-1afadc386787",
+      "name": "Written by Human?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3360,
+        1696
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "h0000001-0000-4000-8000-000000000001",
+              "name": "draft",
+              "value": "={{ String($('Post Request Form').first().json.post_text ?? $('Post Request Form').first().json['Post text (only if Human)'] ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "h0000001-0000-4000-8000-000000000002",
+              "name": "hashtags_text",
+              "value": "={{ String($('Post Request Form').first().json.hashtags ?? $('Post Request Form').first().json['Hashtags (optional, only if Human)'] ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "h0000001-0000-4000-8000-000000000003",
+              "name": "selected_idea",
+              "value": "Written by a human",
+              "type": "string"
+            },
+            {
+              "id": "h0000001-0000-4000-8000-000000000004",
+              "name": "critic_feedback",
+              "value": "Human-written, not AI-reviewed",
+              "type": "string"
+            },
+            {
+              "id": "h0000001-0000-4000-8000-000000000005",
+              "name": "dry_run",
+              "value": "={{ $('Brand Config').first().json.dry_run }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ec10b2b2-8ef2-4f14-a545-a4bae7d30851",
+      "name": "Use Human Post",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3936,
+        1296
+      ],
+      "notes": "Uses the text the human typed in the form, unchanged."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf000001-0000-4000-8000-00000000000a",
+              "name": "final_text",
+              "value": "={{ $json.draft ? ($json.hashtags_text ? $json.draft + '\\n\\n' + $json.hashtags_text : $json.draft) : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "428ab0d8-5e5a-4563-bedb-de777eed6dd8",
+      "name": "Build Post Text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4160,
+        1104
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.4-mini",
+          "cachedResultName": "GPT-5.4-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Brand: {{ $json.brand_name }}\nTone: {{ $json.tone }}\nAudience: {{ $json.audience }}\nContent pillars: {{ $json.pillars }}\nTopic: {{ $json.topic }}\nExtra notes: {{ $json.notes }}\nWords you must NEVER use: {{ $json.banned_words }}\nAlways include these hashtags: {{ $json.seed_hashtags }}\n\nStep 1: Brainstorm {{ $json.num_ideas }} distinct post ideas on the topic, each tied to one content pillar.\nStep 2: Pick the strongest idea for this audience.\nStep 3: Write the LinkedIn post (150-250 words, short paragraphs, no markdown, no hashtags inside the body, end with a question that invites comments).\nStep 4: Critique your draft as a strict editor (tone, banned words, accuracy, clarity) and apply the fixes to the final draft.\nReturn 3-5 hashtags including the required ones."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "You are a senior LinkedIn content strategist for an Indian fintech brand. Do not invent specific statistics, dates or news events you are not sure of; prefer evergreen, practical insights. Never use the banned words.",
+          "maxTokens": 4000,
+          "reasoning": {
+            "reasoningOptions": {
+              "effort": "low",
+              "summary": "none"
+            }
+          },
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "name": "linkedin_post",
+              "schema": "{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"selected_idea\",\"draft\",\"hashtags\",\"critic_feedback\"],\"properties\":{\"selected_idea\":{\"type\":\"string\"},\"draft\":{\"type\":\"string\"},\"hashtags\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"critic_feedback\":{\"type\":\"string\"}}}",
+              "strict": true
+            }
+          }
+        }
+      },
+      "id": "a2c338ff-4952-42c0-a3e2-ee74a8eb2651",
+      "name": "Generate LinkedIn Post",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        3584,
+        1312
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Brainstorms ideas, writes and self-critiques the post. Replaces the old local AutoGen service."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf000001-0000-4000-8000-000000000009",
+              "name": "draft",
+              "value": "={{ String((((($json.output || [])[0] || {}).content || [])[0] || {}).text?.draft || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "cf000001-0000-4000-8000-000000000001",
+              "name": "hashtags_text",
+              "value": "={{ ((((($json.output || [])[0] || {}).content || [])[0] || {}).text?.hashtags || String($('Brand Config').first().json.seed_hashtags).split(',')).map(h => String(h).trim()).join(' ') }}",
+              "type": "string"
+            },
+            {
+              "id": "cf000001-0000-4000-8000-000000000005",
+              "name": "selected_idea",
+              "value": "={{ (((($json.output || [])[0] || {}).content || [])[0] || {}).text?.selected_idea || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "cf000001-0000-4000-8000-000000000006",
+              "name": "critic_feedback",
+              "value": "={{ (((($json.output || [])[0] || {}).content || [])[0] || {}).text?.critic_feedback || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "cf000001-0000-4000-8000-000000000008",
+              "name": "dry_run",
+              "value": "={{ $('Brand Config').first().json.dry_run }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "42536d51-c450-4280-98bb-9ea36db1ef5c",
+      "name": "Compose Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3936,
+        1104
+      ],
+      "notes": "Pulls draft, hashtags, idea and critique out of the AI response."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d0000001-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.draft }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d0000001-0000-4000-8000-000000000002",
+              "leftValue": "={{ $json.dry_run }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a77c2e21-7e15-4b68-bde5-7cd67944b337",
+      "name": "Approval Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4208,
+        1104
+      ],
+      "notes": "TRUE = non-empty post (AI or human) AND dry_run is false -> LinkedIn. Otherwise -> Slack."
+    },
+    {
+      "parameters": {
+        "person": "kamz6A46SR",
+        "text": "={{ $json.final_text }}",
+        "additionalFields": {}
+      },
+      "id": "91fdcdf0-6b59-4fad-931a-7e7d682743e6",
+      "name": "LinkedIn - Publish",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        992
+      ],
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "H66AbmBxSKX6yoed",
+          "name": "LinkedIn account 2"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Live posting to LinkedIn."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Brand Config').first().json.slack_webhook_url }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "=:mag: *LinkedIn draft not auto-published*\nReason: {{ $json.dry_run ? 'dry-run mode is ON' : 'no post text (AI failed or human left it empty)' }}\nIdea: {{ $json.selected_idea }}\nCritic: {{ $json.critic_feedback }}\n\n>>> {{ $json.final_text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bccd2cff-a276-47d4-b278-b736e2798916",
+      "name": "Slack - Review Needed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4480,
+        1200
+      ],
+      "notes": "Incoming-webhook post to Slack."
+    },
+    {
+      "parameters": {},
+      "id": "b1cad021-e942-4973-a12d-140bb066b322",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        2816,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "FinEdge LinkedIn Post",
+        "formDescription": "Choose AI to let the AI write the post, or Human to publish your own text exactly as written.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Written by",
+              "fieldType": "radio",
+              "fieldName": "written_by",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "AI"
+                  },
+                  {
+                    "option": "Human"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Post text (only if Human)",
+              "fieldType": "textarea",
+              "fieldName": "post_text",
+              "placeholder": "Write your LinkedIn post here"
+            },
+            {
+              "fieldLabel": "Hashtags (optional, only if Human)",
+              "fieldName": "hashtags",
+              "placeholder": "#FinEdge #Fintech #India"
+            }
+          ]
+        },
+        "options": {
+          "path": "finedge-linkedin-post",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thanks! Your LinkedIn post request is being processed."
+            }
+          }
+        }
+      },
+      "id": "9801666d-ea4a-4db3-afca-e9d26aac2f0f",
+      "name": "Post Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        2864,
+        1472
+      ],
+      "webhookId": "7eb5a3c2-4c33-4d89-af88-311911149fd4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brand Config": {
+      "main": [
+        [
+          {
+            "node": "Written by Human?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Written by Human?": {
+      "main": [
+        [
+          {
+            "node": "Use Human Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate LinkedIn Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use Human Post": {
+      "main": [
+        [
+          {
+            "node": "Build Post Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Post Text": {
+      "main": [
+        [
+          {
+            "node": "Approval Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate LinkedIn Post": {
+      "main": [
+        [
+          {
+            "node": "Compose Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Final": {
+      "main": [
+        [
+          {
+            "node": "Build Post Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approval Gate": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn - Publish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack - Review Needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Request Form": {
+      "main": [
+        [
+          {
+            "node": "Brand Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timezone": "Asia/Kolkata"
+  },
+  "versionId": "20c949b5-d751-4134-a657-e3aa05330529",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cb854ddb0c852fb240d36f08aef2fd5232485602767430b818f6daf8298a41bd"
+  },
+  "nodeGroups": [
+    {
+      "id": "cd5be539-bafe-45e1-8973-4bb1c0a12109",
+      "name": "Write the post",
+      "nodeIds": [
+        "147edd1e-07c3-4fb1-baf4-1afadc386787",
+        "ec10b2b2-8ef2-4f14-a545-a4bae7d30851",
+        "a2c338ff-4952-42c0-a3e2-ee74a8eb2651",
+        "42536d51-c450-4280-98bb-9ea36db1ef5c",
+        "428ab0d8-5e5a-4563-bedb-de777eed6dd8"
+      ],
+      "description": "Human choice from the form posts their own text as-is; otherwise the AI brainstorms, writes and self-edits a post"
+    },
+    {
+      "id": "41c89cc6-21fa-4e4f-8fe6-d96186901f68",
+      "name": "Publish or flag",
+      "nodeIds": [
+        "a77c2e21-7e15-4b68-bde5-7cd67944b337",
+        "91fdcdf0-6b59-4fad-931a-7e7d682743e6",
+        "bccd2cff-a276-47d4-b278-b736e2798916"
+      ],
+      "description": "Posts to LinkedIn when there is text and dry-run is off; otherwise alerts Slack for review"
+    }
+  ],
+  "id": "AAQH3XP5WAWzhSlP",
+  "tags": []
+}
